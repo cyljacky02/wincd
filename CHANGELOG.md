@@ -1,5 +1,26 @@
 # Release notes
 
+## v0.4.3 — pre-release
+
+### Installing and upgrading
+
+- Both `install.bat` and `install-fast.bat` now require `Install-WinCD.ps1` in the same folder. Download it alongside the BAT, engine ZIP and `SHA256SUMS`. Verify the checksums before use.
+- WinCD respects the host's PowerShell execution policy. Under RemoteSigned, unblock verified downloads before extracting ZIPs or running the installer script. For stricter policies, follow your organization's signing requirements.
+- Rebuild handoffs with `WinCD-Packager-0.4.3.zip`. Run the installer before `2-Prepare-Kit.bat` and keep `2-Prepare-Kit.json` beside it. The installed engine now prepares the kit using the verified JSON data.
+- Upgrades from v0.3.x through v0.4.2 retain transaction and Backup formats (schema revision 7). Finish pending Recovery Runs and close running TUIs and jobs first. For v0.2.x, follow the migration guidance under v0.3.0.
+
+### Runtime changes
+
+PowerShell launchers run script files without overriding execution policy. The engine ships precompiled native assemblies so deployment hosts no longer compile C# at runtime.
+
+### Verification and limitations
+
+Package SHA-256 checksums were verified. The full suite was run before release preparation and was not repeated for these packages. Native Windows and TUI acceptance remains incomplete. Windows Server, production workloads and real F5 deployments are uncertified. These packages have no Authenticode signature or build provenance attestation.
+
+### License
+
+Apache License 2.0. Bundled YamlDotNet remains under its MIT license.
+
 ## v0.4.2 — pre-release
 
 This release fixes installs and kit preparation that failed when an antivirus scan or the Windows search indexer briefly held a file that had just been unzipped or copied. The engine is unchanged from v0.4.1.

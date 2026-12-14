@@ -5,7 +5,7 @@
 以下指令都在 Windows PowerShell 5.1（`powershell.exe`）執行。先把 `$version` 設成要安裝的版本：
 
 ```powershell
-$version = '0.4.2'
+$version = '0.4.3'
 ```
 
 ## 1. 下載與核對
@@ -14,18 +14,19 @@ $version = '0.4.2'
 
 - `wincd-engine-<版本>.zip`：引擎安裝包
 - `SHA256SUMS`
-- `install.bat`：雙擊安裝或更新的安裝程式，見第 2 節
-- 選用：`install-fast.bat`：固定安裝或更新 `D:\WinCD` 的快速版，見第 2 節
+- `install.bat` 與 `Install-WinCD.ps1`：雙擊安裝或更新的安裝程式（兩者須放在同一個資料夾），見第 2 節
+- 選用：`install-fast.bat`：固定安裝或更新 `D:\WinCD` 的快速版（同樣搭配旁邊的 `Install-WinCD.ps1`），見第 2 節
 - 選用：`wincd-samples-<版本>.zip`：範例包，見第 4 節
 - 選用：`WinCD-Packager-<版本>.zip` 與 `WinCD-Packager-<版本>.zip.sha256`：平台維護者的交接打包工具，見第 5 節
 
-計算每個 zip 與 `install.bat`（或 `install-fast.bat`）的 SHA-256，與 `SHA256SUMS` 中同名檔案的值比對；不一致就停止。打包工具 ZIP 裡有 `SHA256SUMS`，所以它自己的 SHA-256 在 `WinCD-Packager-<版本>.zip.sha256`，不在 `SHA256SUMS`。
+計算每個 zip、`Install-WinCD.ps1` 與 `install.bat`（或 `install-fast.bat`）的 SHA-256，與 `SHA256SUMS` 中同名檔案的值比對；不一致就停止。打包工具 ZIP 裡有 `SHA256SUMS`，所以它自己的 SHA-256 在 `WinCD-Packager-<版本>.zip.sha256`，不在 `SHA256SUMS`。
 
 ```powershell
 Get-FileHash ".\wincd-engine-$version.zip" -Algorithm SHA256
 Get-FileHash ".\wincd-samples-$version.zip" -Algorithm SHA256
 Get-FileHash .\install.bat -Algorithm SHA256
 Get-FileHash .\install-fast.bat -Algorithm SHA256
+Get-FileHash .\Install-WinCD.ps1 -Algorithm SHA256
 Get-Content .\SHA256SUMS
 ```
 
@@ -35,7 +36,7 @@ SHA-256 只證明檔案內容相同；與安裝包放在一起下載、沒有簽
 
 ### 用 install.bat 安裝或更新（建議）
 
-把 `install.bat`、`wincd-engine-<版本>.zip` 與 `SHA256SUMS` 放在同一個資料夾，雙擊 `install.bat`。不是系統管理員時會跳出 UAC，在新的系統管理員視窗中繼續。從網路下載的 `install.bat` 第一次執行時 Windows 可能先詢問是否執行。
+把 `install.bat`、`Install-WinCD.ps1`、`wincd-engine-<版本>.zip` 與 `SHA256SUMS` 放在同一個資料夾，若檔案來自網路下載請先執行 `Unblock-File .\Install-WinCD.ps1`（或右鍵「內容」勾選「解除封鎖」；WinCD 嚴格遵守主機 PowerShell 執行原則，不使用 `-ExecutionPolicy Bypass`），再雙擊 `install.bat`。不是系統管理員時會跳出 UAC，在新的系統管理員視窗中繼續。從網路下載的 `install.bat` 第一次執行時 Windows 可能先詢問是否執行。
 
 1. 資料夾中有多個 `wincd-engine-<版本>.zip` 時選擇版本，預設最新。安裝包的 SHA-256 必須與 `SHA256SUMS` 相符，zip 內的引擎版本必須與檔名相同，否則停止。確認後只解壓複製到根目錄、再核對一次的副本；安裝包在等待確認時被改動就停止。
 2. 搜尋每個本機固定磁碟根目錄下一層的既有安裝（例如 `D:\WinCD`），優先提供**更新**。有磁碟或資料夾無法檢查（例如鎖住的 BitLocker 磁碟，或磁碟根目錄下的 junction／symlink：安裝程式不經過它們檢查）時會列出；那裡可能已有安裝，所以新安裝要再確認一次，帶 `-Root` 的新安裝則停止：
@@ -60,7 +61,7 @@ SHA-256 只證明檔案內容相同；與安裝包放在一起下載、沒有簽
 4. 顯示摘要，輸入大寫 `Y` 才執行。新安裝的結果與下方手動步驟相同：限制根目錄權限、放入 `engine`，再執行唯讀的 `status`。
 5. 完成後可以直接開啟 TUI。
 
-**快速版 `install-fast.bat`**：根目錄固定為 `D:\WinCD`，版本固定為資料夾中最新的安裝包，不問版本與路徑。同樣放在安裝包與 `SHA256SUMS` 旁邊雙擊，只在摘要後輸入一次大寫 `Y`。`D:\WinCD` 已安裝時更新它，沒有時全新安裝。安裝包核對、不降版、有待復原時拒絕等檢查都與 `install.bat` 相同。
+**快速版 `install-fast.bat`**：根目錄固定為 `D:\WinCD`，版本固定為資料夾中最新的安裝包，不問版本與路徑。同樣放在 `Install-WinCD.ps1`、安裝包與 `SHA256SUMS` 旁邊雙擊，只在摘要後輸入一次大寫 `Y`。`D:\WinCD` 已安裝時更新它，沒有時全新安裝。安裝包核對、不降版、有待復原時拒絕等檢查都與 `install.bat` 相同。
 
 - 主機沒有 D 槽（或 D 槽不是本機固定磁碟）時停止，沒有改動主機；請改用 `install.bat`。
 - 主機已經裝在其他位置（例如 `C:\WinCD`）時停止，不會另裝一份；要更新既有安裝請改用 `install.bat`。
@@ -70,7 +71,7 @@ SHA-256 只證明檔案內容相同；與安裝包放在一起下載、沒有簽
 
 ```bat
 install.bat -Root D:\WinCD -Yes
-install.bat -Version 0.4.2 -Root D:\WinCD -Yes
+install.bat -Version 0.4.3 -Root D:\WinCD -Yes
 ```
 
 - `-Root` 是既有安裝時更新它，否則全新安裝到那裡；這台主機已有其他安裝時拒絕，不會另裝一份（有沒有 `-Yes` 都一樣）。
@@ -150,7 +151,7 @@ demo **只在測試機使用**：它以管理員身分執行，讓 `C:\WinCD-dem
 
 不想使用 TUI 或輸入指令的部署人員，可以使用為一個部署環境（一台主機上的一個專案）預先建好的 BAT 操作包：雙擊查看狀態、換版、Go-Live（接 F5 時）、查看最後狀態，以及例外的退版與復原。BAT 只呼叫這台主機已安裝的 `wincd`，不帶 `-Yes`、`-Json` 或 `-Force`：摘要、大寫 `Y`、交易與 exit code 都是 WinCD 自己的。CI/CD 不使用操作包，照常直接呼叫 `wincd`。
 
-操作包為一個 Release 建置：`release.zip` 在操作包裡，它的 SHA-256 在建置時固定，`2-Deploy.bat` 自己核對、不詢問任何值。**交給部署人員（建議）：打包工具。** 平台維護者解壓 `WinCD-Packager-<版本>.zip`，把 Release 放在 `Pack.bat` 旁邊命名為 `release.zip`，雙擊 `Pack.bat`（不需要系統管理員權限、離線）。它以 WinCD 自己的唯讀 Plan 檢查 Release，寫出一個交接 ZIP：一頁的 `00-先讀我.txt`、`1-Install\`（與發行的檔案逐位元相同的 `install-fast.bat`、引擎安裝包與 `SHA256SUMS`）、把操作包連同 Release 放進 `D:\WinCD-Kits\<專案>` 的 `2-Prepare-Kit.bat`，以及操作包。部署人員解壓後依說明依序雙擊。用法見打包工具 ZIP 裡的 `README.txt`。
+操作包為一個 Release 建置：`release.zip` 在操作包裡，它的 SHA-256 在建置時固定，`2-Deploy.bat` 自己核對、不詢問任何值。**交給部署人員（建議）：打包工具。** 平台維護者先對下載的 `WinCD-Packager-<版本>.zip` 解除封鎖後解壓，把 Release 放在 `Pack.bat` 旁邊命名為 `release.zip`，雙擊 `Pack.bat`（不需要系統管理員權限、離線、不使用 Bypass）。它以 WinCD 自己的唯讀 Plan 檢查 Release，寫出一個交接 ZIP：一頁的 `00-先讀我.txt`、`1-Install\`（與發行的檔案逐位元相同的 `install-fast.bat`、`Install-WinCD.ps1`、引擎安裝包與 `SHA256SUMS`）、把操作包連同 Release 放進 `D:\WinCD-Kits\<專案>` 的 `2-Prepare-Kit.bat` 與 `2-Prepare-Kit.json`，以及操作包。部署人員對下載的交接 ZIP 解除封鎖並解壓後，依說明依序雙擊。用法見打包工具 ZIP 裡的 `README.txt`。
 
 **直接建置。** 建置程式隨引擎安裝在 `engine\ManualKit\`（v0.4.1 起固定 SHA-256；v0.4.0 附的是要求貼上 SHA-256 的舊流程）。以已提升權限的管理員在主機上執行：
 
